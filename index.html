@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* Layar Utama / Tombol Start */
+        #start-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #111;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            color: white;
+            cursor: pointer;
+        }
+        .btn-start {
+            padding: 15px 30px;
+            font-size: 20px;
+            background: #ff477e;
+            border: none;
+            color: white;
+            border-radius: 25px;
+            box-shadow: 0 0 15px #ff477e;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Canvas untuk Matrix Rain */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* Teks Animasi / Countdown */
+        #text-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 2;
+            color: #ff477e;
+            font-size: 4rem;
+            font-weight: bold;
+            text-shadow: 0 0 20px #ff477e;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        /* Konten Utama (Setelah Matrix Selesai) */
+        #main-content {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 3;
+            display: none;
+            background: radial-gradient(circle, #1a0b2e 0%, #05010d 100%);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        /* Slider Foto Sederhana */
+        .slider-container {
+            width: 300px;
+            height: 400px;
+            position: relative;
+            perspective: 1000px;
+            margin-bottom: 20px;
+        }
+        .card {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.5s;
+        }
+        .card img {
+            width: 100%;
+            height: 80%;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        .card p {
+            margin-top: 15px;
+            color: #333;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Tombol Navigasi Slider */
+        .btn-next {
+            background: #ff477e;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Layar klik pertama (wajib untuk syarat memutar musik otomatis di browser) -->
+    <div id="start-screen" onclick="startEverything()">
+        <button class="btn-start">Klik untuk Kejutan ❤️</button>
+    </div>
+
+    <!-- Background Matrix -->
+    <canvas id="matrixCanvas"></canvas>
+
+    <!-- Tempat teks Countdown & Ucapan -->
+    <div id="text-container"></div>
+
+    <!-- Konten Utama Setelah Animasi -->
+    <div id="main-content">
+        <div class="slider-container">
+            <!-- Ganti src dengan nama foto-fotonya -->
+            <div class="card" id="card1">
+                <img src="foto1.jpg" alt="Foto 1">
+                <p>Happy Birthday Sayang! ❤️</p>
+            </div>
+        </div>
+        <button class="btn-next" onclick="showNextSurprise()">Klik untuk Kejutan Selanjutnya</button>
+    </div>
+
+    <!-- Musik Latar (Ganti url musiknya jika ada) -->
+    <audio id="bg-music" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" loop></audio>
+
+    <script>
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Karakter Matrix (diset warna pink nanti)
+        const katakana = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789❤️✨';
+        const alphabet = katakana.split('');
+
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+
+        const rainDrops = [];
+        for (let x = 0; x < columns; x++) {
+            rainDrops[x] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Warna Pink Matrix sesuai video
+            ctx.fillStyle = '#ff477e'; 
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet[Math.floor(Math.random() * alphabet.length)];
+                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+
+                if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    rainDrops[i] = 0;
+                }
+                rainDrops[i]++;
+            }
+        }
+
+        let matrixInterval;
+
+        function startEverything() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('bg-music').play();
+            
+            // Jalankan hujan Matrix
+            matrixInterval = setInterval(drawMatrix, 30);
+            
+            // Jalankan teks sequence
+            startTextSequence();
+        }
+
+        const textContainer = document.getElementById('text-container');
+        const sequences = [
+            { text: "3", delay: 1000 },
+            { text: "2", delay: 1000 },
+            { text: "1", delay: 1000 },
+            { text: "HAPPY", delay: 1200 },
+            { text: "BIRTHDAY", delay: 1200 },
+            { text: "TO", delay: 800 },
+            { text: "NINA ❤️", delay: 2000 }
+        ];
+
+        async function startTextSequence() {
+            for (let seq of sequences) {
+                textContainer.innerHTML = seq.text;
+                await new Promise(resolve => setTimeout(resolve, seq.delay));
+            }
+            
+            // Selesai animasi, transisi ke halaman foto
+            clearInterval(matrixInterval);
+            canvas.style.display = 'none';
+            textContainer.style.display = 'none';
+            
+            // Munculkan konten utama
+            document.getElementById('main-content').style.display = 'flex';
+        }
+
+        function showNextSurprise() {
+            alert("I Love You So Much! 💖 (Kamu bisa modifikasi bagian akhir ini membentuk hati)");
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
